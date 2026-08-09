@@ -2,12 +2,12 @@
 # Service entry point. The LaunchDaemon runs this rather than the
 # interpreter directly, for two reasons.
 #
-# The cd is the first. The app reads the .env sitting in its working
-# directory, and a clone that ended up one level inside a directory of
-# the same name has two of them — so anchor the working directory to
-# this script's own location instead of trusting whatever launchd, or a
-# shell, happened to hand us. Startup logs the full path it read; that
-# line is the thing to check when a setting looks missing.
+# The cd is the first. The app resolves .env — and every relative path
+# in config.yaml — against its working directory. launchd sets one from
+# the plist, but a hand-run from a shell inherits whatever directory you
+# were standing in, so anchor to this script's own location and both
+# ways of starting read the same files. Startup logs the full path it
+# read; that line is the thing to check when a setting looks missing.
 #
 # The second is that .env is deliberately *not* sourced here. The app
 # loads it itself. Exporting the same values first would make it report
