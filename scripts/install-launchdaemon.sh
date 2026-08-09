@@ -66,6 +66,17 @@ chmod 644 "$PLIST"
 
 # Not loaded yet on a first install; that is not an error.
 launchctl bootout "system/${LABEL}" 2>/dev/null || true
+
+# bootout returns once the job has been signalled, not once it is gone,
+# and this app shuts down gracefully — so on a reinstall the label can
+# still be in the domain a moment later. Claiming it inside that window
+# is what launchd reports as "Bootstrap failed: 5: Input/output error",
+# which says nothing about the actual cause. Wait for the label to leave.
+for _ in $(seq 50); do
+    launchctl print "system/${LABEL}" >/dev/null 2>&1 || break
+    sleep 0.1
+done
+
 launchctl bootstrap system "$PLIST"
 
 echo "Installed $PLIST, running as $OWNER out of $REPO"
